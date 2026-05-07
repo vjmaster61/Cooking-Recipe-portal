@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Recipe Portal</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark bg-danger p-3">
+<span class="navbar-brand">🍲 Recipe Portal</span>
+
+<form method="GET" class="d-flex">
+<input class="form-control me-2" name="search" placeholder="Search recipes">
+<button class="btn btn-light">Search</button>
+</form>
+
+<div>
+{% if session.get('username') %}
+Welcome {{session['username']}} |
+<a href="/logout" class="text-white">Logout</a>
+{% else %}
+<a href="/login" class="text-white">Login</a> |
+<a href="/register" class="text-white">Register</a>
+{% endif %}
+</div>
+</nav>
+
+<!-- MAIN -->
+<div class="container mt-4">
+
+<a href="/add" class="btn btn-success mb-3">+ Add Recipe</a>
+
+<div class="row">
+{% for recipe in recipes %}
+
+<div class="col-md-4">
+<div class="card mb-3 shadow">
+
+<!-- IMAGE -->
+<img src="{{ url_for('static', filename='uploads/' + recipe[5]) }}" 
+     class="card-img-top" height="200">
+
+<div class="card-body">
+
+<h5>{{ recipe[2] }}</h5>
+<p>{{ recipe[3] }}</p>
+<p><b>{{ recipe[4] }}</b></p>
+
+<p>⭐ {{ avg_ratings[recipe[0]] if avg_ratings[recipe[0]] else "No rating" }}</p>
+<p>❤️ {{ recipe[6] }}</p>
+<hr>
+
+<h6>Reviews:</h6>
+
+{% if reviews_data[recipe[0]] %}
+    {% for review in reviews_data[recipe[0]] %}
+        <p>⭐ {{ review[0] }} - {{ review[1] }}</p>
+    {% endfor %}
+{% else %}
+    <p>No reviews yet</p>
+{% endif %}
+<!-- LIKE -->
+<a href="/like/{{ recipe[0] }}" class="btn btn-outline-danger btn-sm">Like</a>
+
+<!-- OWNER ONLY ACTIONS -->
+{% if session.get('user_id') == recipe[1] %}
+<a href="/update/{{ recipe[0] }}" class="btn btn-warning btn-sm">Edit</a>
+<a href="/delete/{{ recipe[0] }}" class="btn btn-danger btn-sm">Delete</a>
+{% endif %}
+
+<!-- REVIEW (ANY LOGGED USER) -->
+{% if session.get('user_id') %}
+<form action="/review/{{ recipe[0] }}" method="POST">
+<input name="rating" type="number" min="1" max="5" 
+       class="form-control mt-2" placeholder="Rating (1-5)" required>
+
+<input name="comment" class="form-control mt-2" 
+       placeholder="Write comment..." required>
+
+<button class="btn btn-primary mt-2">Add Review</button>
+</form>
+{% endif %}
+
+</div>
+</div>
+</div>
+
+{% endfor %}
+</div>
+
+</div>
+
+</body>
+</html>
